@@ -394,6 +394,39 @@ details.more>summary:after{color:#c8302a!important}
 .tile.ok{border-color:#c8302a!important}.tile.ok .ic{background:#c8302a!important}
 .outv video{border:3px solid #1d2d50;border-radius:6px!important}
 :focus-visible{outline:3px solid #c8302a!important;outline-offset:2px}
+/* Song zuschneiden */
+#trimBox{margin-top:16px!important}
+.trimfig{position:relative;height:110px;margin:12px 0 8px;background:#fbf5e6;border:2px solid #1d2d50;border-radius:6px;touch-action:none}
+.trimfig canvas{position:absolute;inset:0;width:100%;height:100%}
+.trimrow{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;margin:4px 0 10px}
+.trimrow small{display:block;font-family:'Oswald',sans-serif;text-transform:uppercase;letter-spacing:.12em;font-size:11.5px;color:#7d6b4f}
+.trimrow b{font-family:'Alfa Slab One',serif;font-weight:400;font-size:22px;color:#1d2d50}
+.trimrow div:nth-child(2) b{color:#c8302a}
+/* Abspiel-Leiste: Abstand zur Karte darunter, große runde Knöpfe */
+.transport{gap:12px!important;margin:12px 0 24px!important;align-items:center}
+#playBtn{width:60px!important;height:60px!important;min-width:60px!important;min-height:0!important;padding:0!important;display:grid;place-items:center;box-shadow:inset 0 0 0 3px #c8302a,inset 0 0 0 5px #fbf5e6!important}
+#playBtn svg{transform:none}
+#restartBtn{width:60px!important;height:60px!important;min-width:60px!important;min-height:0!important;padding:0!important;display:grid;place-items:center;border-width:2px!important;box-shadow:inset 0 0 0 3px #fbf5e6,inset 0 0 0 4.5px #1d2d50!important}
+.transport svg{display:block;pointer-events:none}
+#recStage[hidden],#modeBox[hidden],#trimBox[hidden]{display:none!important}
+#recStage{margin:10px 0 4px}
+#recCard.live #recStop{background:#c8302a!important;border-color:#c8302a!important;color:#fbf5e6!important;flex:1 1 auto!important;min-height:54px;font-size:17px}
+#recStage video.mirror{transform:scaleX(-1)}
+#count2{display:none}#badge2{display:none}
+/* Zuschneiden: Bedienknöpfe */
+.trimrow{align-items:start}
+.trc{display:flex;justify-content:center;gap:6px;margin-top:8px}
+.tb{width:38px;height:38px;border-radius:50%;border:2px solid #1d2d50;background:#fbf5e6;color:#1d2d50;display:grid;place-items:center;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tb:active{background:#efe3c6}
+.tb svg{display:block;pointer-events:none}
+.tb.tp{background:#c8302a;border-color:#c8302a;color:#fbf5e6}
+.tb.tp svg{transform:translateX(0.5px)}
+/* Studio-Schalter: echter Kippschalter, Knopf liegt immer innen */
+.studio .sw{box-sizing:border-box!important;width:60px!important;height:34px!important;border:2px solid #1d2d50!important;border-radius:17px!important;background:#e3d6b8!important;position:relative!important;flex:none!important;align-self:center;transition:background .2s}
+.studio .sw:after{content:''!important;box-sizing:border-box!important;position:absolute!important;top:3px!important;left:3px!important;width:24px!important;height:24px!important;border-radius:50%!important;background:#1d2d50!important;border:0!important;box-shadow:none!important;transition:left .2s,background .2s}
+.studio input:checked+.sw{background:#c8302a!important;border-color:#c8302a!important}
+.studio input:checked+.sw:after{left:29px!important;background:#fbf5e6!important}
+.studio{align-items:center!important}
 </style>
 </head>
 <body>
@@ -437,7 +470,7 @@ input[type=file]{display:none}
 <div class="view" id="vHome">
 <h2 class="hero">Was hast du vor?</h2>
 <button class="choice" data-view="rec" type="button"><span class="cic">●</span><span class="ctx"><b>Aufnehmen</b><small>Song wählen, AirPods rein, mit dem iPhone filmen.</small></span><span class="go">›</span></button>
-<button class="choice" data-view="imp" type="button"><span class="cic">▶</span><span class="ctx"><b>Aus der Galerie</b><small>Song und ein schon gefilmtes Video zusammenbringen.</small></span><span class="go">›</span></button>
+<button class="choice" data-view="imp" type="button"><span class="cic">▶︎</span><span class="ctx"><b>Aus der Galerie</b><small>Song und ein schon gefilmtes Video zusammenbringen.</small></span><span class="go">›</span></button>
 <label class="choice" for="clipFile" id="clipCard"><span class="cic">✂</span><span class="ctx"><b>TikTok-Ausschnitt</b><small id="clipInfo">Aus einem fertigen Video den besten Teil herausschneiden.</small></span><span class="go">›</span></label>
 <input type="file" id="clipFile" accept="video/*,.mp4,.mov,.m4v" hidden>
 </div>
@@ -446,11 +479,14 @@ input[type=file]{display:none}
 <div class="tiles" id="songSlotRec"></div>
 <section class="card reccard" id="recCard">
 <div class="rch"><span class="ric">●</span><div><small id="recInfo">Erst oben den Song wählen. Dann startet hier der Song in deinen AirPods und die iPhone-Kamera geht auf.</small></div></div>
+<div id="modeBox" hidden><div class="lbl" style="margin-top:10px">So wird gefilmt</div><div class="chips" id="modeChips"><button class="chip on" data-m="app">In Groovecut filmen</button><button class="chip" data-m="cam">iPhone-Kamera-App</button></div>
+<p class="note" id="modeNote" style="margin:4px 2px 0"></p></div>
+<div class="stage" id="recStage" hidden><video id="live2" playsinline webkit-playsinline muted autoplay></video><div class="empty" id="camEmpty2">Kamera startet beim Tippen auf „Aufnahme starten“</div><div class="count" id="count2">10</div><div class="badge" id="badge2"><i></i><span id="recTime2">0:00</span></div></div>
 <div class="lbl" style="margin-top:10px">Kamera</div><div class="chips" id="camChips"><button class="chip on" data-cam="user">Vorne</button><button class="chip" data-cam="environment">Hinten</button></div>
 <div class="lbl">Song startet bei</div>
-<div class="scrub"><button class="btn" id="recHear" type="button">▶</button><input type="range" id="recFrom" min="0" max="0" step="1" value="0" aria-label="Startpunkt im Song"><output id="recFromT">0:00</output></div>
+<div class="scrub"><button class="btn" id="recHear" type="button">▶︎</button><input type="range" id="recFrom" min="0" max="0" step="1" value="0" aria-label="Startpunkt im Song"><output id="recFromT">0:00</output></div>
 <div class="lbl">Song startet nach</div><div class="chips" id="delayChips"><button class="chip" data-d="5">5 s</button><button class="chip on" data-d="10">10 s</button><button class="chip" data-d="20">20 s</button></div>
-<p class="note" style="margin:6px 2px 0">So hast du Zeit, in der Kamera auf Aufnahme zu tippen und dich ans Schlagzeug zu setzen. Die letzten 3 Sekunden piept es leise.</p>
+<p class="note" id="delayNote" style="margin:6px 2px 0">So hast du Zeit, in der Kamera auf Aufnahme zu tippen und dich ans Schlagzeug zu setzen. Die letzten 3 Sekunden piept es leise.</p>
 <div class="row fill" style="margin-top:10px"><button class="btn main" id="recGo" disabled>● Song + Kamera starten</button><button class="btn" id="recStop" style="flex:0 0 auto;display:none">Song stoppen</button></div>
 <p class="note" id="recStatus" style="margin:8px 2px 0"></p>
 <input type="file" id="capFile" accept="video/*" capture="user" hidden>
@@ -461,10 +497,23 @@ input[type=file]{display:none}
 <div class="tiles" id="songSlotImp">
 <label class="tile" id="s1" for="songFile"><span class="ic">♫</span><span><b>Song</b><small id="songInfo">Audiodatei wählen</small></span><span class="go">›</span></label>
 <input type="file" id="songFile" accept="audio/*,.mp3,.m4a,.wav,.aac,.flac,.ogg">
-<label class="tile" id="s2" for="vidFile"><span class="ic">▶</span><span><b>Video</b><small id="vidInfo">Aus der Galerie wählen</small></span><span class="go">›</span></label>
+<label class="tile" id="s2" for="vidFile"><span class="ic">▶︎</span><span><b>Video</b><small id="vidInfo">Aus der Galerie wählen</small></span><span class="go">›</span></label>
 <input type="file" id="vidFile" accept="video/*">
 </div>
-<div class="opt" style="margin-top:10px"><label for="songStart">Song ab Sekunde</label><input id="songStart" class="num" type="number" min="0" step="1" value="0"><span>(meist 0)</span></div>
+<div hidden><input id="songStart" type="number" min="0" step="1" value="0"></div>
+<section class="card" id="trimBox" hidden>
+<div class="lbl">Song zuschneiden</div>
+<p class="note" style="margin:6px 0 0">Zieh die beiden Griffe: ab wann und bis wann der Song in deinem Video laufen soll.</p>
+<div class="trimfig"><canvas id="trimCv" aria-label="Song zuschneiden: Griffe ziehen"></canvas></div>
+<div class="trimrow"><div><small>Start</small><b id="trA">0:00</b>
+<div class="trc"><button class="tb" id="trAm" aria-label="Start 1 Sekunde früher"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6l-6 6 6 6"/></svg></button><button class="tb tp" id="trHearA" aria-label="Ab Start anhören"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M7 5.2v13.6c0 .9 1 1.4 1.7.9l10.3-6.8c.6-.4.6-1.4 0-1.8L8.7 4.3C8 3.8 7 4.3 7 5.2z" fill="currentColor"/></svg></button><button class="tb" id="trAp" aria-label="Start 1 Sekunde später"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg></button></div></div>
+<div><small>Länge</small><b id="trL">0:00</b></div>
+<div><small>Ende</small><b id="trB">0:00</b>
+<div class="trc"><button class="tb" id="trBm" aria-label="Ende 1 Sekunde früher"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6l-6 6 6 6"/></svg></button><button class="tb tp" id="trHearB" aria-label="Ende anhören"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M7 5.2v13.6c0 .9 1 1.4 1.7.9l10.3-6.8c.6-.4.6-1.4 0-1.8L8.7 4.3C8 3.8 7 4.3 7 5.2z" fill="currentColor"/></svg></button><button class="tb" id="trBp" aria-label="Ende 1 Sekunde später"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg></button></div></div></div>
+<p class="note" style="margin:2px 0 0;text-align:center">‹ › verschieben um 1 Sekunde · Play spielt die Stelle an</p>
+<button class="btn" id="trReset" style="width:100%;margin-top:8px">Ganzer Song</button>
+<p class="note" id="trMsg" style="margin:8px 0 0"></p>
+</section>
 <details class="alt" id="altRec">
 <summary>Direkt in der App aufnehmen …</summary>
 <div class="card">
@@ -474,14 +523,14 @@ input[type=file]{display:none}
 </div>
 </details>
 <p id="readyMsg" class="note" style="text-align:center"></p>
-<div class="navrow"><button class="btn main" id="next1" disabled>Weiter</button></div>
+<div class="navrow"><button class="btn main" id="next1" disabled>Weiter zum Sync</button></div>
 </div>
 </div>
 
 <div class="ph" id="phTop" style="display:none"></div>
 <div id="transport" style="display:none">
 <div class="stage"><video id="player" playsinline webkit-playsinline muted preload="auto" disablepictureinpicture></video></div>
-<div class="transport"><button class="btn main round" id="playBtn" aria-label="Abspielen">▶</button><button class="btn round" id="restartBtn" aria-label="Von vorn">⟲</button><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Position"><span id="posT">0:00 / 0:00</span></div>
+<div class="transport"><button class="btn main round" id="playBtn" aria-label="Abspielen"><svg viewBox="0 0 24 24" width="28" height="28"><path d="M7 5.2v13.6c0 .9 1 1.4 1.7.9l10.3-6.8c.6-.4.6-1.4 0-1.8L8.7 4.3C8 3.8 7 4.3 7 5.2z" fill="currentColor"/></svg></button><button class="btn round" id="restartBtn" aria-label="Von vorn"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5.2 13.2A7 7 0 1 0 7.4 7"/><path d="M7.9 2.9 7.2 7.2l4.3.7"/></svg></button><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Position"><span id="posT">0:00 / 0:00</span></div>
 </div>
 
 <div class="page" id="p2">
@@ -493,7 +542,7 @@ input[type=file]{display:none}
 <div class="nudge"><button class="btn" data-n="-100">−100</button><button class="btn" data-n="-10">−10</button><button class="btn" data-n="-1">−1</button><button class="btn" data-n="1">+1</button><button class="btn" data-n="10">+10</button><button class="btn" data-n="100">+100</button></div>
 <div class="fig syncfig"><canvas id="syncCv" aria-label="Song oben, dein Schlagzeug unten: ziehen zum Verschieben, mit zwei Fingern zoomen"></canvas>
 <div class="zbar"><button class="zb" id="zOut" type="button" aria-label="Rauszoomen">−</button><span id="zLbl">3 s</span><button class="zb" id="zIn" type="button" aria-label="Reinzoomen">+</button></div></div>
-<p class="note" style="margin:4px 2px 0"><b>Oben</b> wischen: Song verschieben, bis die Ausschläge über deinen Schlägen liegen. <b>Unten</b> wischen: vor- und zurückspulen – Video, Song und Schlagzeug gehen mit, ▶ spielt ab dieser Stelle. Mit zwei Fingern oder +/− zoomen.</p>
+<p class="note" style="margin:4px 2px 0"><b>Oben</b> wischen: Song verschieben, bis die Ausschläge über deinen Schlägen liegen. <b>Unten</b> wischen: vor- und zurückspulen – Video, Song und Schlagzeug gehen mit, ▶︎ spielt ab dieser Stelle. Mit zwei Fingern oder +/− zoomen.</p>
 <div class="legend"><span>Song</span><span>Dein Schlagzeug</span></div>
 <p id="autoMsg"></p>
 <div class="chips" id="cands"></div>
@@ -512,10 +561,10 @@ input[type=file]{display:none}
 <div id="host3"></div>
 <div class="row fill abrow"><button class="btn" id="soloBtn">🥁 Solo</button><button class="btn" id="abBtn">Vorher / Nachher</button></div>
 <section class="card">
-<label class="studio" for="studioSw"><span><b>Studio</b><small>Ein Tipp: Rauschen raus, dröhnende Mitten runter, Kick-Rettung, Becken-Glanz, fürs Handy gemastert</small></span><input type="checkbox" id="studioSw"><i class="sw"></i></label>
+<label class="studio" for="studioSw"><span><b>Studio</b><small>Ein Tipp: Rauschen und Raumhall raus, dröhnende Mitten runter, Kick-Rettung, Becken-Glanz</small></span><input type="checkbox" id="studioSw"><i class="sw"></i></label>
 <div class="chips" id="presets"></div>
 <div class="lbl">Mikrofon</div><div class="chips mic" id="micChips"></div><p class="note" id="micInfo" style="margin:4px 2px 0"></p>
-<div class="lbl">Mastern für <small style="font-weight:400;text-transform:none;opacity:.7">(macht den ganzen Mix lauter – auch den Song. „Aus“ = Song bleibt original)</small></div><div class="chips" id="masterChips"></div><p class="note" id="masterInfo" style="margin:4px 2px 0"></p>
+<div class="lbl">Mastern für</div><div class="chips" id="masterChips"></div><p class="note" id="masterInfo" style="margin:4px 2px 0"></p>
 <p id="sugMsg"></p>
 <div class="eqwrap"><canvas id="eqCv" aria-label="Equalizer: Punkte ziehen"></canvas>
 <div class="eqhint">Punkte hoch/runter ziehen · Ränder = Low-/High-Cut · Doppeltipp = zurück auf 0</div></div>
@@ -536,8 +585,8 @@ input[type=file]{display:none}
 <div class="cutfig"><canvas id="cutCv"></canvas></div>
 <div class="legend4"><span class="g">sauber</span><span class="o">wackelig?</span><span class="x">Pause</span><span class="m">⚑ dein Fehler</span><span class="t">neuer Song-Teil</span></div>
 <div class="cutinfo"><output id="cutInfo">–</output></div>
-<div class="nudge4"><button class="btn" id="cutSM" aria-label="Start einen Takt früher">◀ Start</button><button class="btn" id="cutSP" aria-label="Start einen Takt später">Start ▶</button><button class="btn" id="cutEM" aria-label="Ende einen Takt früher">◀ Ende</button><button class="btn" id="cutEP" aria-label="Ende einen Takt später">Ende ▶</button></div>
-<div class="row fill" style="margin-top:10px"><button class="btn main" id="cutPlay">▶ Ausschnitt ansehen</button><button class="btn" id="markBtn">⚑ Fehler hier</button></div>
+<div class="nudge4"><button class="btn" id="cutSM" aria-label="Start einen Takt früher">◀︎ Start</button><button class="btn" id="cutSP" aria-label="Start einen Takt später">Start ▶︎</button><button class="btn" id="cutEM" aria-label="Ende einen Takt früher">◀︎ Ende</button><button class="btn" id="cutEP" aria-label="Ende einen Takt später">Ende ▶︎</button></div>
+<div class="row fill" style="margin-top:10px"><button class="btn main" id="cutPlay">▶︎ Ausschnitt ansehen</button><button class="btn" id="markBtn">⚑ Fehler hier</button></div>
 <h4 style="font-size:17px;margin:16px 0 6px">Vorschläge</h4>
 <div id="cutSug"></div>
 <p class="note" id="cutNote"></p>
@@ -594,7 +643,7 @@ input[type=file]{display:none}
 <li><b>Song sitzt daneben:</b> anderen Vorschlag antippen oder beim ersten Schlag „Hier setze ich ein“.</li>
 <li><b>Spielst du hinterher / zu früh:</b> Versatz erhöhen / senken.</li><li><b>Werte genau einstellen:</b> − / + tippen (gedrückt halten = schnell), Zahl antippen und eintippen, doppelt tippen = zurück auf Standard.</li>
 <li><b>Export bleibt stehen:</b> Bildschirm muss anbleiben (Einstellungen → Anzeige → Automatische Sperre). Er läuft beim Zurückkommen weiter.</li>
-<li><b>Fertiges Video prüfen:</b> Auf der Ergebniskarte „▶ Ansehen“ tippen, bevor du speicherst.</li>
+<li><b>Fertiges Video prüfen:</b> Auf der Ergebniskarte „▶︎ Ansehen“ tippen, bevor du speicherst.</li>
 <li><b>Video ruckelt oder klappt nicht:</b> Bei „Speichern“ unten „Diagnose kopieren“ und an Claude schicken.</li>
 <li><b>Schlagzeug fehlt oder klingt komisch:</b> Unter Sync → „Mehr Sync-Optionen“ → „Diagnose kopieren“ und an Claude schicken.</li>
 <li><b>Spotify-Songs</b> lassen sich nicht laden (Kopierschutz). Nimm eine MP3/M4A-Datei.</li>
@@ -617,19 +666,74 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 let G=null,songNode=null,offsetMs=0,recEnv=null,songEnv=null,HOP_S=0.005,outBlob=null,outName='',exporting=false,cancelExp=null,wake=null;
 
 function ac(){if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();if(ctx.state!=='running')ctx.resume();return ctx}
+const IC_PLAY='<svg viewBox="0 0 24 24" width="28" height="28"><path d="M7 5.2v13.6c0 .9 1 1.4 1.7.9l10.3-6.8c.6-.4.6-1.4 0-1.8L8.7 4.3C8 3.8 7 4.3 7 5.2z" fill="currentColor"/></svg>',IC_PAUSE='<svg viewBox="0 0 24 24" width="28" height="28"><rect x="6" y="4.5" width="4.2" height="15" rx="1.2" fill="currentColor"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.2" fill="currentColor"/></svg>';
 const fmt=s=>{s=Math.max(0,s|0);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const on=id=>$(id).classList.remove('off');
 async function lock(){try{wake=await navigator.wakeLock.request('screen')}catch(e){}}
 function unlock(){try{wake&&wake.release()}catch(e){}wake=null}
 
 /* ---------- 1 Song ---------- */
+// Zuschneiden: songFull = ganzes Lied, songBuf = der gewählte Teil (alle anderen Schritte sehen nur diesen Teil)
+var songFull=null,songGen=0,TRIM={a:0,b:0},trimPeaks=null,trimDrag=null,trimTimer=0,trimSrc=null,trimHear=null;
+function trimInfo(){if(!songFull)return;$('trA').textContent=fmt(TRIM.a);$('trB').textContent=fmt(TRIM.b);$('trL').textContent=fmt(TRIM.b-TRIM.a);
+  const vd=recBlob?dur():0;$('trMsg').textContent=vd&&TRIM.b-TRIM.a<vd-0.5?'Hinweis: Der Song-Teil ('+fmt(TRIM.b-TRIM.a)+') ist kürzer als dein Video ('+fmt(vd)+'). Danach hört man nur noch dein Schlagzeug.':vd?'Die blaue Linie zeigt, wie lang dein Video ist ('+fmt(vd)+').':''}
+function drawTrim(){
+  const cv=$('trimCv');if(!cv||!songFull||$('trimBox').hidden)return;const dpr=Math.min(2,window.devicePixelRatio||1),W=cv.clientWidth,H=cv.clientHeight;if(!W)return;
+  if(cv.width!==W*dpr){cv.width=W*dpr;cv.height=H*dpr}const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+  const D=songFull.duration,X=t=>14+(W-28)*t/D;
+  if(!trimPeaks||trimPeaks.length!==W){const d=songFull.getChannelData(0),n=W,pk=new Float32Array(n),per=d.length/n;let mx=1e-4;
+    for(let i=0;i<n;i++){let m=0;const a=Math.floor(i*per),b=Math.min(d.length,Math.floor((i+1)*per));for(let j=a;j<b;j+=4){const v=Math.abs(d[j]);if(v>m)m=v}pk[i]=m;if(m>mx)mx=m}
+    for(let i=0;i<n;i++)pk[i]/=mx;trimPeaks=pk}
+  const mid=H/2,amp=H/2-14,xa=X(TRIM.a),xb=X(TRIM.b);
+  for(let x=14;x<W-14;x++){const t=(x-14)/(W-28)*D,i=Math.min(trimPeaks.length-1,Math.floor((x-14)/(W-28)*trimPeaks.length)),h=Math.max(1,trimPeaks[i]*amp),inside=t>=TRIM.a&&t<=TRIM.b;
+    g.fillStyle=inside?'#c8302a':'#d6c7a4';g.fillRect(x,mid-h,1,2*h)}
+  const vd=recBlob?dur():0;if(vd){g.fillStyle='#1d2d50';g.fillRect(xa,H-6,Math.max(2,X(Math.min(D,TRIM.a+vd))-xa),3)}
+  for(const [x,lab] of [[xa,'A'],[xb,'B']]){g.fillStyle='#1d2d50';g.fillRect(x-1.5,4,3,H-8);g.beginPath();g.roundRect?g.roundRect(x-11,mid-16,22,32,6):g.rect(x-11,mid-16,22,32);g.fill();
+    g.fillStyle='#fbf5e6';g.fillRect(x-4,mid-8,1.5,16);g.fillRect(x+2.5,mid-8,1.5,16)}
+  if(trimHear){const t=trimHear.from+(ac().currentTime-trimHear.t0);if(t<=trimHear.to){const x=X(t);g.fillStyle='#1d2d50';g.fillRect(x-1,0,2,H)}}
+}
+function trimStop(){if(trimSrc){try{trimSrc.stop()}catch(e){}trimSrc=null}trimHear=null;drawTrim()}
+function trimPlay(from,len){if(!songFull)return;trimStop();const c=ac(),s=c.createBufferSource(),g=c.createGain();s.buffer=songFull;s.connect(g);g.connect(c.destination);
+  const t0=c.currentTime+0.05;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(1,t0+0.02);from=Math.max(0,from);s.start(t0,from,len);trimSrc=s;trimHear={from,to:from+len,t0};
+  const loop=()=>{if(!trimHear)return;drawTrim();if(c.currentTime-t0<len)requestAnimationFrame(loop);else trimStop()};requestAnimationFrame(loop)}
+function setTrim(a,b,apply){if(!songFull)return;const D=songFull.duration;a=clamp(Math.round(a*10)/10,0,D-2);b=clamp(Math.round(b*10)/10,a+2,D);TRIM={a,b};trimInfo();drawTrim();
+  if(apply){clearTimeout(trimTimer);trimTimer=setTimeout(applyTrim,350)}}
+function applyTrim(){
+  if(!songFull||MODE==='clip')return;const D=songFull.duration;let nb=songFull;
+  if(TRIM.a>0.05||TRIM.b<D-0.05){const sr=songFull.sampleRate,i0=Math.round(TRIM.a*sr),i1=Math.min(songFull.length,Math.round(TRIM.b*sr)),n=i1-i0;
+    nb=new AudioBuffer({numberOfChannels:songFull.numberOfChannels,length:n,sampleRate:sr});
+    const fi=i0>0?Math.round(0.015*sr):0,fo=i1<songFull.length?Math.min(n>>2,Math.round(0.3*sr)):0;
+    for(let c=0;c<songFull.numberOfChannels;c++){const y=songFull.getChannelData(c).slice(i0,i1);for(let i=0;i<fi;i++)y[i]*=i/fi;for(let i=0;i<fo;i++)y[n-1-i]*=i/fo;nb.copyToChannel(y,c)}}
+  if(nb===songBuf)return;
+  songBuf=nb;songGen++;const cut=nb!==songFull;
+  $('songInfo').textContent=songName+' · '+fmt(songBuf.duration)+(cut?' (zugeschnitten '+fmt(TRIM.a)+'–'+fmt(TRIM.b)+')':'');
+  songStart=0;$('songStart').value=0;$('songStart').max=Math.floor(songBuf.duration);suggested=false;AUTO=null;balFor=null;updateNav();
+  if(recBlob&&G&&!exporting){pause();autoSync()}else setTimeout(()=>prepSong().catch(()=>{}),400)}
+(function(){const cv=$('trimCv');
+  const tAt=x=>{const r=cv.getBoundingClientRect();return clamp((x-r.left-14)/(r.width-28),0,1)*songFull.duration};
+  cv.addEventListener('pointerdown',e=>{if(!songFull)return;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}
+    const r=cv.getBoundingClientRect(),X=t=>r.left+14+(r.width-28)*t/songFull.duration,da=Math.abs(e.clientX-X(TRIM.a)),db=Math.abs(e.clientX-X(TRIM.b));
+    if(Math.min(da,db)<34)trimDrag={h:da<=db?'a':'b'};
+    else{const t=tAt(e.clientX);if(t>TRIM.a&&t<TRIM.b)trimDrag={h:'m',t0:t,a:TRIM.a,b:TRIM.b};else trimDrag={h:t<TRIM.a?'a':'b'}}
+    if(trimDrag.h!=='m')cv.dispatchEvent(new PointerEvent('pointermove',e))});
+  cv.addEventListener('pointermove',e=>{if(!trimDrag)return;const t=tAt(e.clientX);
+    if(trimDrag.h==='a')setTrim(t,TRIM.b);else if(trimDrag.h==='b')setTrim(TRIM.a,t);
+    else{const L=trimDrag.b-trimDrag.a,a=clamp(trimDrag.a+t-trimDrag.t0,0,songFull.duration-L);setTrim(a,a+L)}});
+  const up=()=>{if(!trimDrag)return;const h=trimDrag.h;trimDrag=null;setTrim(TRIM.a,TRIM.b,true);if(h==='a'||h==='m')trimPlay(TRIM.a,4);else trimPlay(TRIM.b-4,4)};
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  $('trAm').onclick=()=>{setTrim(TRIM.a-1,TRIM.b,true);trimPlay(TRIM.a,3)};$('trAp').onclick=()=>{setTrim(TRIM.a+1,TRIM.b,true);trimPlay(TRIM.a,3)};
+  $('trBm').onclick=()=>{setTrim(TRIM.a,TRIM.b-1,true);trimPlay(TRIM.b-3,3)};$('trBp').onclick=()=>{setTrim(TRIM.a,TRIM.b+1,true);trimPlay(TRIM.b-3,3)};
+  $('trHearA').onclick=()=>trimHear?trimStop():trimPlay(TRIM.a,6);$('trHearB').onclick=()=>trimHear?trimStop():trimPlay(Math.max(TRIM.a,TRIM.b-6),Math.min(6,TRIM.b-TRIM.a));
+  $('trReset').onclick=()=>{if(songFull)setTrim(0,songFull.duration,true)};
+  addEventListener('resize',()=>{trimPeaks=null;drawTrim()});
+})();
 $('songFile').addEventListener('change',async e=>{
   const f=e.target.files[0];if(!f)return;
   $('songInfo').textContent='Lade …';
   try{
     const ab=await f.arrayBuffer();
     songBuf=await to48k(await new Promise((res,rej)=>{const p=ac().decodeAudioData(ab,res,rej);if(p&&p.then)p.then(res,rej)}));
-    songName=f.name.replace(/\.[^.]+$/,'');
+    songName=f.name.replace(/\.[^.]+$/,'');songFull=songBuf;songGen++;TRIM={a:0,b:songBuf.duration};trimPeaks=null;$('trimBox').hidden=false;drawTrim();trimInfo();
     $('songInfo').textContent=songName+' · '+fmt(songBuf.duration);$('s1').classList.add('ok');$('s1').querySelector('.ic').textContent='✓';
     $('songStart').max=Math.floor(songBuf.duration);
     on('s2');suggested=false;AUTO=null;updateNav();
@@ -1414,6 +1518,69 @@ buildUI();
 async function rd(blob,off,len){return new DataView(await blob.slice(off,off+len).arrayBuffer())}
 const fourcc=(dv,o)=>String.fromCharCode(dv.getUint8(o),dv.getUint8(o+1),dv.getUint8(o+2),dv.getUint8(o+3));
 const u64=(dv,o)=>dv.getUint32(o)*4294967296+dv.getUint32(o+4);
+
+/* Fragmentierte MP4 (so speichert Safari/Chrome eine Aufnahme im Browser) in eine normale MP4 umbauen:
+   neue Inhaltsliste (moov) mit allen Proben, die Daten bleiben unverändert an ihrer Stelle. */
+async function unfragment(blob){
+  const N=blob.size,top=[];let o=0;
+  while(o+8<=N){const h=await rd(blob,o,16);let sz=h.getUint32(0);const t=fourcc(h,4);let hl=8;if(sz===1){sz=u64(h,8);hl=16}else if(sz===0)sz=N-o;if(sz<8)break;top.push({t,o,sz,hl});o+=sz}
+  if(!top.some(b=>b.t==='moof'))return blob;
+  const mvb=top.find(b=>b.t==='moov');if(!mvb)return blob;
+  const m=new DataView(await blob.slice(mvb.o,mvb.o+mvb.sz).arrayBuffer()),MT={s:mvb.hl,e:mvb.sz};
+  const mvh=kid(m,MT,'mvhd'),mvTs=m.getUint8(mvh.s)===1?m.getUint32(mvh.s+20):m.getUint32(mvh.s+12);
+  const T={};
+  for(const tr of boxes(m,MT.s,MT.e).filter(b=>b.t==='trak')){const th=kid(m,tr,'tkhd'),id=m.getUint32(th.s+(m.getUint8(th.s)===1?20:12));
+    const md=kid(m,tr,'mdia'),mh=kid(m,md,'mdhd'),ts=m.getUint8(mh.s)===1?m.getUint32(mh.s+20):m.getUint32(mh.s+12);
+    T[id]={ts,off:[],size:[],dur:[],cto:[],sync:[],t0:null,ddur:0,dsize:0,dflags:0}}
+  const mx=kid(m,MT,'mvex');if(mx)for(const tx of boxes(m,mx.s,mx.e).filter(b=>b.t==='trex')){const id=m.getUint32(tx.s+4);if(T[id]){T[id].ddur=m.getUint32(tx.s+12);T[id].dsize=m.getUint32(tx.s+16);T[id].dflags=m.getUint32(tx.s+20)}}
+  for(const fb of top.filter(b=>b.t==='moof')){
+    const f=new DataView(await blob.slice(fb.o,fb.o+fb.sz).arrayBuffer());
+    for(const tf of boxes(f,fb.hl,fb.sz).filter(b=>b.t==='traf')){
+      const hd=kid(f,tf,'tfhd');if(!hd)continue;const fl=f.getUint32(hd.s)&0xffffff,id=f.getUint32(hd.s+4),K=T[id];if(!K)continue;let q=hd.s+8;
+      let base=fb.o,dd=K.ddur,ds=K.dsize,df=K.dflags;if(fl&1){base=u64(f,q);q+=8}if(fl&2)q+=4;if(fl&8){dd=f.getUint32(q);q+=4}if(fl&16){ds=f.getUint32(q);q+=4}if(fl&32){df=f.getUint32(q);q+=4}
+      const dt=kid(f,tf,'tfdt');if(dt&&K.t0===null)K.t0=f.getUint8(dt.s)===1?u64(f,dt.s+4):f.getUint32(dt.s+4);
+      let pos=base;
+      for(const tn of boxes(f,tf.s,tf.e).filter(b=>b.t==='trun')){const tfl=f.getUint32(tn.s)&0xffffff,n=f.getUint32(tn.s+4);let r=tn.s+8,first=null;
+        if(tfl&1){pos=base+f.getInt32(r);r+=4}if(tfl&4){first=f.getUint32(r);r+=4}
+        for(let i=0;i<n;i++){let d=dd,z=ds,flg=(i===0&&first!==null)?first:df,c=0;
+          if(tfl&0x100){d=f.getUint32(r);r+=4}if(tfl&0x200){z=f.getUint32(r);r+=4}if(tfl&0x400){flg=f.getUint32(r);r+=4}if(tfl&0x800){c=f.getInt32(r);r+=4}
+          K.off.push(pos);K.size.push(z);K.dur.push(d);K.cto.push(c);K.sync.push(!((flg>>>16)&1));pos+=z}}}}
+  // Hilfen zum Schreiben
+  const be=(n,b)=>{const a=new Uint8Array(b);let v=BigInt(Math.max(0,Math.round(n)));for(let i=b-1;i>=0;i--){a[i]=Number(v&255n);v>>=8n}return a};
+  const cat=parts=>{let L=0;for(const p of parts)L+=p.length;const o=new Uint8Array(L);let k=0;for(const p of parts){o.set(p,k);k+=p.length}return o};
+  const bx=(t,parts)=>{const body=cat(parts);return cat([be(body.length+8,4),new TextEncoder().encode(t),body])};
+  const fb2=(t,v,parts)=>bx(t,[new Uint8Array([v,0,0,0]),...parts]);
+  const raw=b=>{const hl=(b.s>=16&&m.getUint32(b.s-16)===1&&fourcc(m,b.s-12)===b.t)?16:8;return new Uint8Array(m.buffer,m.byteOffset+b.s-hl,b.e-b.s+hl).slice()};
+  const runs=a=>{const r=[];for(const x of a){if(r.length&&r[r.length-1][1]===x)r[r.length-1][0]++;else r.push([1,x])}return r};
+  let movDur=0;const DROP=new Set(['stts','stsc','stsz','stz2','stco','co64','ctts','stss','sdtp','sbgp','sgpd','subs','saiz','saio']);
+  const CONT=new Set(['moov','trak','mdia','minf','stbl']);
+  const rebuild=(b,K)=>{
+    if(b.t==='mvex'||(b.t==='edts'&&K))return null;
+    if(b.t==='trak'){const th=kid(m,b,'tkhd');K=T[m.getUint32(th.s+(m.getUint8(th.s)===1?20:12))];if(!K||!K.size.length)return null}
+    if(!CONT.has(b.t)){const r=raw(b),dv=new DataView(r.buffer),hl=r.length-(b.e-b.s),v=r[hl];
+      if(K&&b.t==='mdhd'){const d=K.dur.reduce((a,x)=>a+x,0);if(v===1){dv.setUint32(hl+24,Math.floor(d/4294967296));dv.setUint32(hl+28,d>>>0)}else dv.setUint32(hl+16,Math.min(0xffffffff,d))}
+      if(K&&b.t==='tkhd'){const d=Math.round(K.dur.reduce((a,x)=>a+x,0)/K.ts*mvTs+(K.t0||0)/K.ts*mvTs);movDur=Math.max(movDur,d);if(v===1){dv.setUint32(hl+28,Math.floor(d/4294967296));dv.setUint32(hl+32,d>>>0)}else dv.setUint32(hl+20,Math.min(0xffffffff,d))}
+      return r}
+    let kids=boxes(m,b.s,b.e).map(k=>rebuild(k,K)).filter(Boolean);
+    if(b.t==='trak'&&K.t0){const lead=Math.round(K.t0/K.ts*mvTs),dd=Math.round(K.dur.reduce((a,x)=>a+x,0)/K.ts*mvTs);
+      kids.splice(1,0,bx('edts',[fb2('elst',0,[be(2,4),be(lead,4),new Uint8Array([255,255,255,255]),be(1,2),be(0,2),be(dd,4),be(0,4),be(1,2),be(0,2)])]))}
+    if(b.t==='stbl'){const n=K.size.length;kids=kids.filter(k=>!DROP.has(String.fromCharCode(k[4],k[5],k[6],k[7])));
+      const st=runs(K.dur),ct=runs(K.cto),hasC=K.cto.some(x=>x!==0),allS=K.sync.every(x=>x);
+      kids.push(fb2('stts',0,[be(st.length,4),...st.flatMap(([c,d])=>[be(c,4),be(d,4)])]));
+      if(hasC)kids.push(fb2('ctts',1,[be(ct.length,4),...ct.flatMap(([c,d])=>[be(c,4),be(d>>>0,4)])]));
+      if(!allS){const ks=[];K.sync.forEach((x,i)=>{if(x)ks.push(be(i+1,4))});kids.push(fb2('stss',0,[be(ks.length,4),...ks]))}
+      kids.push(fb2('stsc',0,[be(1,4),be(1,4),be(1,4),be(1,4)]));
+      kids.push(fb2('stsz',0,[be(0,4),be(n,4),...K.size.map(z=>be(z,4))]));
+      kids.push(fb2('co64',0,[be(n,4),...K.off.map(x=>be(x,8))]))}
+    return bx(b.t,kids)};
+  let nm=rebuild({t:'moov',s:MT.s,e:MT.e},null);
+  // Gesamtdauer in mvhd eintragen
+  {const dv=new DataView(nm.buffer,nm.byteOffset);const mv=boxes(dv,8,nm.length).find(x=>x.t==='mvhd');const v=dv.getUint8(mv.s);
+    if(v===1){dv.setUint32(mv.s+24,Math.floor(movDur/4294967296));dv.setUint32(mv.s+28,movDur>>>0)}else dv.setUint32(mv.s+16,Math.min(0xffffffff,movDur))}
+  // alte moov und die Fragment-Köpfe unsichtbar machen ('free'), neue moov hinten anhängen; die Datenpositionen bleiben gleich
+  const parts=[];for(const b of top){if(b.t==='moov'||b.t==='moof'||b.t==='mfra'||b.t==='sidx'){const h=new Uint8Array(await blob.slice(b.o,b.o+b.hl).arrayBuffer());h.set(new TextEncoder().encode('free'),4);parts.push(h,blob.slice(b.o+b.hl,b.o+b.sz))}else parts.push(blob.slice(b.o,b.o+b.sz))}
+  parts.push(nm);
+  return new File(parts,blob.name||'Aufnahme.mp4',{type:blob.type||'video/mp4'})}
 async function findMoov(blob){
   let off=0;const size=blob.size;
   while(off+8<=size){
@@ -1606,7 +1773,7 @@ self.onmessage=e=>{
 };
 `;
 let songProc=null,songProcKey='',hpJob=null,hpWorker=null;
-function songKey(){return songBuf?songBuf.length+':'+Math.round(PR.songDrums/10)*10:''}
+function songKey(){return songBuf?songGen+':'+songBuf.length+':'+Math.round(PR.songDrums/10)*10:''}
 function songForMix(){if(MODE==='clip')return songBuf;return PR.songDrums>0&&!abRaw&&songProc&&songProcKey===songKey()?songProc:songBuf}
 function setSongStatus(t){const el=$('songStatus');if(el)el.textContent=t}
 function ensureSong(){
@@ -1660,12 +1827,12 @@ async function play(from){
   try{await Promise.race([P.play(),new Promise(r=>setTimeout(r,1500))])}catch(e){}
   if(!P.paused&&recCache.buf&&P.currentTime>vt&&P.currentTime-vt<1)pos=P.currentTime+lat;
   T.lat=lat;T.playing=true;startSources(pos);rateNow=1;aligned=false;playAt=performance.now();lastAlign=playAt;
-  $('playBtn').textContent='❚❚';follow();
+  $('playBtn').innerHTML=IC_PAUSE;follow();
   }finally{starting=false}
 }
 function pause(){
   if(!T.playing)return;const p=Math.max(0,tPos());T.playing=false;T.pos0=p;stopSources();
-  P.pause();if(P.playbackRate!==1)P.playbackRate=1;rateNow=1;P.currentTime=p;$('playBtn').textContent='▶';updPos();drawSync();
+  P.pause();if(P.playbackRate!==1)P.playbackRate=1;rateNow=1;P.currentTime=p;$('playBtn').innerHTML=IC_PLAY;updPos();drawSync();
 }
 function seekTo(t){
   const d=dur();t=Math.max(0,d?Math.min(d,t):t);
@@ -2423,10 +2590,10 @@ $('expBtn').onclick=async()=>{
 let OUTS=[];
 function renderOuts(){
   const el=$('outs');
-  el.innerHTML=OUTS.map((o,i)=>'<div class="outc"><div><b>'+esc(o.label)+'</b><small>'+(o.size/1048576).toFixed(1).replace('.',',')+' MB'+(o.fps?' · '+Math.round(o.fps)+' Bilder/s':'')+(o.how?' · '+esc(o.how):'')+(o.aac===false?' · Ton Opus (iPhone-Galerie evtl. nicht)':'')+'</small></div><div class="outb"><button class="btn" data-v="'+i+'">▶ Ansehen</button><button class="btn main" data-i="'+i+'">Speichern</button></div></div><div class="outv" id="outv'+i+'"></div>').join('');
+  el.innerHTML=OUTS.map((o,i)=>'<div class="outc"><div><b>'+esc(o.label)+'</b><small>'+(o.size/1048576).toFixed(1).replace('.',',')+' MB'+(o.fps?' · '+Math.round(o.fps)+' Bilder/s':'')+(o.how?' · '+esc(o.how):'')+(o.aac===false?' · Ton Opus (iPhone-Galerie evtl. nicht)':'')+'</small></div><div class="outb"><button class="btn" data-v="'+i+'">▶︎ Ansehen</button><button class="btn main" data-i="'+i+'">Speichern</button></div></div><div class="outv" id="outv'+i+'"></div>').join('');
   el.querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{const o=OUTS[+b.dataset.i];saveVideo(o.blob,o.name)});
   el.querySelectorAll('button[data-v]').forEach(b=>b.onclick=()=>{const i=+b.dataset.v,box=$('outv'+i),o=OUTS[i];
-    if(box.firstChild){const v=box.firstChild;v.pause();URL.revokeObjectURL(v.src);box.innerHTML='';b.textContent='▶ Ansehen';return}
+    if(box.firstChild){const v=box.firstChild;v.pause();URL.revokeObjectURL(v.src);box.innerHTML='';b.textContent='▶︎ Ansehen';return}
     pause();const v=document.createElement('video');v.controls=true;v.playsInline=true;v.setAttribute('playsinline','');v.src=URL.createObjectURL(o.blob);box.appendChild(v);b.textContent='✕ Schließen';v.play().catch(()=>{})});
   $('done').style.display=OUTS.length?'block':'none';
 }
@@ -2517,7 +2684,7 @@ var curPage=1;let videoOk=false,lastExp='';
 function ready(){return !!(songBuf&&recBlob&&videoOk&&G)}
 function updateNav(){
   const ok=ready();if(MODE==='clip'){for(const k of [4,5])$('nav'+k).disabled=!ok;return}$('next1').disabled=!ok;for(const k of [2,3,4,5])$('nav'+k).disabled=!ok;
-  $('readyMsg').textContent=ok?'':(!songBuf&&!recBlob?'':!songBuf?'Fehlt noch: Song':!recBlob?'Fehlt noch: Video':'Video wird geladen …');
+  $('readyMsg').textContent=ok?(VIEW==='imp'?'Alles da. Schneide den Song zu, wenn du willst, dann „Weiter zum Sync“.':''):(!songBuf&&!recBlob?'':!songBuf?'Fehlt noch: Song':!recBlob?'Fehlt noch: Video':'Video wird geladen …');
 }
 function showPage(n){
   if(n>1&&!ready())return;
@@ -2763,15 +2930,70 @@ document.querySelectorAll('#endChips .chip').forEach(b=>b.onclick=()=>{CUT.end=b
 /* ---------- Mit Song aufnehmen: Song läuft (AirPods), die iPhone-Kamera öffnet sich über die Datei-Auswahl ----------
    Die Kamera direkt im Browser ist in Claude gesperrt; der Kamera-Knopf der Datei-Auswahl ist erlaubt. */
 var REC={cam:'user',delay:10,src:null,beeps:[],t0:0,ctx0:0,startAt:0,waiting:false};
-function recUI(){const ok=!!songBuf&&MODE!=='clip'&&!exporting;$('recGo').disabled=!ok||REC.waiting;
-  if(!REC.waiting)$('recInfo').textContent=songBuf?'Song: '+songName+' – tippe auf den Knopf, setz die AirPods auf und nimm in der Kamera auf.':'Erst oben den Song wählen. Dann startet hier der Song in deinen AirPods und die iPhone-Kamera geht auf.'}
-setInterval(recUI,1000);
-document.querySelectorAll('#camChips .chip').forEach(b=>b.onclick=()=>{REC.cam=b.dataset.cam;document.querySelectorAll('#camChips .chip').forEach(x=>x.classList.toggle('on',x===b))});
+// In der Web-App (eigenes Fenster, nicht in Claude eingebettet) filmt Groovecut selbst: Aufnahme startet automatisch, Bildschirm bleibt an.
+const CAN_APP=window.self===window.top&&!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)&&!!window.MediaRecorder;
+REC.mode=CAN_APP?'app':'cam';REC.cam2=null;REC.rec=null;REC.chunks=[];REC.tick=0;REC.live=false;
+function modeUI(){const app=REC.mode==='app';$('modeBox').hidden=!CAN_APP;$('recStage').hidden=!app;
+  document.querySelectorAll('#modeChips .chip').forEach(x=>x.classList.toggle('on',x.dataset.m===REC.mode));
+  if(!REC.live)$('recGo').textContent=app?'● Aufnahme starten':'● Song + Kamera starten';
+  $('modeNote').textContent=app?'Groovecut filmt selbst: Die Aufnahme startet sofort, der Song nach dem Countdown. Der Bildschirm bleibt an, am Song-Ende stoppt alles automatisch.':'Öffnet die iPhone-Kamera. Dort musst du selbst auf den roten Knopf tippen.';
+  $('delayNote').textContent=app?'So lange hast du Zeit, dich ans Schlagzeug zu setzen. Die letzten 3 Sekunden piept es.':'So hast du Zeit, in der Kamera auf den roten Aufnahme-Knopf zu tippen und dich ans Schlagzeug zu setzen. Die letzten 3 Sekunden piept es leise. Wichtig: Ohne Tippen auf den roten Knopf filmt das iPhone nicht und sperrt sich nach der Auto-Sperre-Zeit.'}
+document.querySelectorAll('#modeChips .chip').forEach(b=>b.onclick=()=>{if(REC.live)return;REC.mode=b.dataset.m;if(REC.mode!=='app')appCamClose();modeUI()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&REC.live)lock()});
+function appCamClose(){if(REC.cam2){REC.cam2.getTracks().forEach(t=>t.stop());REC.cam2=null}const v=$('live2');if(v)v.srcObject=null;$('camEmpty2').style.display=''}
+async function appCamOpen(){
+  appCamClose();let st=null,mic=null;
+  const vid={facingMode:REC.cam,width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}},aud={echoCancellation:false,noiseSuppression:false,autoGainControl:false};
+  try{st=await navigator.mediaDevices.getUserMedia({video:vid,audio:aud})}catch(e){$('recStatus').textContent='Kein Zugriff auf Kamera oder Mikrofon ('+e.message+'). Erlaube den Zugriff in den Einstellungen oder wähle „iPhone-Kamera-App“.';return false}
+  // eingebautes iPhone-Mikrofon nehmen (nicht das AirPods-Mikrofon)
+  try{const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput'),tr=st.getAudioTracks()[0],cur=tr&&tr.getSettings?tr.getSettings().deviceId:'';
+    const b=ds.find(d=>/iphone|integriert|eingebaut|built-in|internal|intern/i.test(d.label));
+    if(b&&b.deviceId&&b.deviceId!==cur){st.getTracks().forEach(t=>t.stop());st=await navigator.mediaDevices.getUserMedia({video:vid,audio:Object.assign({deviceId:{exact:b.deviceId}},aud)})}}catch(e){}
+  REC.cam2=st;const v=$('live2');v.srcObject=st;v.classList.toggle('mirror',REC.cam==='user');try{await v.play()}catch(e){}$('camEmpty2').style.display='none';
+  try{ac().resume()}catch(e){}return true}
+async function appRecStart(){
+  if(!songBuf||REC.live)return;pause();
+  $('recGo').disabled=true;$('recStatus').textContent='Kamera startet …';
+  if(!REC.cam2&&!(await appCamOpen())){$('recGo').disabled=false;return}
+  await lock();const c=ac();try{await c.resume()}catch(e){}
+  const type=pickType();const opt={videoBitsPerSecond:8e6,audioBitsPerSecond:256000};if(type)opt.mimeType=type;
+  let r;try{r=new MediaRecorder(REC.cam2,opt)}catch(e){try{r=new MediaRecorder(REC.cam2)}catch(e2){$('recStatus').textContent='Dieses Gerät kann hier nicht filmen. Wähle „iPhone-Kamera-App“.';$('recGo').disabled=false;unlock();return}}
+  REC.rec=r;REC.chunks=[];r.ondataavailable=e=>{if(e.data&&e.data.size)REC.chunks.push(e.data)};r.onstop=appRecDone;r.start(1000);
+  REC.live=true;REC.t0=performance.now();REC.ctx0=c.currentTime;
+  recStopSong();const at=c.currentTime+0.15+REC.delay;
+  for(let k=3;k>=1;k--){const o=c.createOscillator(),g=c.createGain();o.frequency.value=k===1?1320:880;g.gain.value=0;
+    const t=at-k;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.18,t+0.005);g.gain.exponentialRampToValueAtTime(0.0001,t+0.12);
+    o.connect(g);g.connect(c.destination);o.start(Math.max(c.currentTime,t-0.01));o.stop(t+0.15);REC.beeps.push(o)}
+  const s=c.createBufferSource();s.buffer=songBuf;s.connect(c.destination);s.start(at,songStart);REC.src=s;
+  s.onended=()=>{if(REC.src===s&&REC.live)setTimeout(appRecStop,1500)};
+  $('recCard').classList.add('live');$('recStop').textContent='■ Aufnahme stoppen';$('recStop').style.display='';$('recGo').style.display='none';
+  $('badge2').style.display='flex';const cd=$('count2');cd.style.display='grid';
+  REC.tick=setInterval(()=>{const left=at-c.currentTime;$('recTime2').textContent=fmt((performance.now()-REC.t0)/1000);
+    if(left>0){cd.textContent=Math.ceil(left)}else cd.style.display='none'},200);
+  $('recInfo').textContent='Läuft! Der Song startet nach dem Countdown bei '+fmt(songStart)+'. Am Song-Ende stoppt die Aufnahme von selbst.';$('recStatus').textContent=''}
+function appRecStop(){if(!REC.live)return;REC.live=false;clearInterval(REC.tick);$('count2').style.display='none';$('badge2').style.display='none';
+  const intr=recCheckInterrupted();recStopSong();REC.intr=intr;try{REC.rec&&REC.rec.state!=='inactive'&&REC.rec.stop()}catch(e){appRecDone()}}
+function appRecDone(){
+  const r=REC.rec;REC.rec=null;unlock();$('recStop').textContent='Song stoppen';$('recGo').style.display='';
+  const type=(r&&r.mimeType)||(REC.chunks[0]&&REC.chunks[0].type)||'video/mp4',ext=/webm/.test(type)?'webm':'mp4';
+  const blob=new Blob(REC.chunks,{type});REC.chunks=[];appCamClose();
+  if(blob.size<1000){$('recStatus').textContent='Die Aufnahme ist leer. Bitte noch einmal versuchen.';recUI();return}
+  let f=new File([blob],'Groovecut_Aufnahme.'+ext,{type});
+  if(ext==='mp4'){$('recStatus').textContent='Aufnahme wird vorbereitet …';unfragment(f).then(nf=>{pendingVid=nf;startImport();recUI()}).catch(()=>{pendingVid=f;startImport();recUI()});
+    $('recStatus').textContent=(REC.intr?'⚠ Das iPhone hat den Song zwischendurch angehalten. ':'')+'✓ Aufnahme fertig – wird jetzt mit dem Song synchronisiert.';return}
+  $('recStatus').textContent=(REC.intr?'⚠ Das iPhone hat den Song zwischendurch angehalten. ':'')+'✓ Aufnahme fertig ('+fmt(blob.size?0:0)+') – wird jetzt mit dem Song synchronisiert.';
+  $('recStatus').textContent=(REC.intr?'⚠ Das iPhone hat den Song zwischendurch angehalten. ':'')+'✓ Aufnahme fertig – wird jetzt mit dem Song synchronisiert.';
+  pendingVid=f;startImport();recUI()}
+function recUI(){const ok=!!songBuf&&MODE!=='clip'&&!exporting;$('recGo').disabled=!ok||REC.waiting||REC.live;
+  if(!REC.waiting&&!REC.live)$('recInfo').textContent=REC.mode==='app'?(songBuf?'Song: '+songName+' – Handy hinstellen, auf „Aufnahme starten“ tippen, ans Schlagzeug setzen.':'Erst oben den Song wählen.'):songBuf?'Song: '+songName+' – tippe auf den Knopf, setz die AirPods auf und nimm in der Kamera auf.':'Erst oben den Song wählen. Dann startet hier der Song in deinen AirPods und die iPhone-Kamera geht auf.'}
+setInterval(recUI,1000);modeUI();
+document.querySelectorAll('#camChips .chip').forEach(b=>b.onclick=()=>{if(REC.live)return;REC.cam=b.dataset.cam;if(REC.cam2)appCamOpen();document.querySelectorAll('#camChips .chip').forEach(x=>x.classList.toggle('on',x===b))});
 document.querySelectorAll('#delayChips .chip').forEach(b=>b.onclick=()=>{REC.delay=+b.dataset.d;document.querySelectorAll('#delayChips .chip').forEach(x=>x.classList.toggle('on',x===b))});
 function recStopSong(){try{REC.src&&REC.src.stop()}catch(e){}REC.src=null;for(const b of REC.beeps)try{b.stop()}catch(e){}REC.beeps=[];$('recStop').style.display='none';$('recCard').classList.remove('live')}
-$('recStop').onclick=()=>{recStopSong();REC.waiting=false;$('recStatus').textContent='Song gestoppt.';recUI()};
+$('recStop').onclick=()=>{if(REC.live){appRecStop();return}recStopSong();REC.waiting=false;$('recStatus').textContent='Song gestoppt.';recUI()};
 $('recGo').onclick=()=>{
   if(!songBuf||MODE==='clip')return;
+  if(REC.mode==='app'){appRecStart();return}
   pause();
   // 1) Kamera sofort öffnen (muss direkt im Tipp passieren, sonst blockt iOS)
   const inp=$('capFile');inp.setAttribute('capture',REC.cam);inp.value='';
@@ -2810,9 +3032,9 @@ function recFromSync(){const r=$('recFrom');if(!songBuf){r.max=0;r.value=0;$('re
   r.max=Math.max(0,Math.floor(songBuf.duration-1));if(document.activeElement!==r)r.value=songStart;$('recFromT').textContent=fmt(+r.value)}
 function setRecFrom(v){if(!songBuf)return;v=clamp(Math.round(v),0,Math.max(0,Math.floor(songBuf.duration-1)));$('recFrom').value=v;$('recFromT').textContent=fmt(v);
   if(v!==songStart){$('songStart').value=v;$('songStart').dispatchEvent(new Event('change'))}if(hearSrc)hear(true)}
-function stopHear(){try{hearSrc&&hearSrc.stop()}catch(e){}hearSrc=null;$('recHear').textContent='▶'}
+function stopHear(){try{hearSrc&&hearSrc.stop()}catch(e){}hearSrc=null;$('recHear').textContent='▶︎'}
 function hear(restart){if(hearSrc&&!restart){stopHear();return}stopHear();if(!songBuf)return;const c=ac();try{c.resume()}catch(e){}
-  const s=c.createBufferSource();s.buffer=songBuf;s.connect(c.destination);s.start(0,songStart,8);hearSrc=s;$('recHear').textContent='■';s.onended=()=>{if(hearSrc===s){hearSrc=null;$('recHear').textContent='▶'}}}
+  const s=c.createBufferSource();s.buffer=songBuf;s.connect(c.destination);s.start(0,songStart,8);hearSrc=s;$('recHear').textContent='■';s.onended=()=>{if(hearSrc===s){hearSrc=null;$('recHear').textContent='▶︎'}}}
 const recFill=()=>{const r=$('recFrom');r.style.setProperty('--p',(+r.max?(+r.value/+r.max*100):0)+'%')};
 $('recFrom').addEventListener('input',()=>{$('recFromT').textContent=fmt(+$('recFrom').value);recFill()});
 setInterval(recFill,1000);
@@ -2835,7 +3057,8 @@ $('backBtn').onclick=()=>{
   const b=$('p'+curPage).querySelector('.navrow .btn:not(.main)');
   if(b){const go=+b.dataset.go;if(go===1){showPage(1);showView(MODE==='clip'?'home':(VIEW==='home'?'imp':VIEW))}else b.click()}else showPage(1)};
 // Sobald Song und Video bereit sind: von selbst zum Sync weiter
-setInterval(()=>{if(curPage===1&&VIEW!=='home'&&MODE!=='clip'&&recBlob&&ready()&&fwdFor!==recBlob&&!exporting){fwdFor=recBlob;showPage(2)}updBack()},500);
+var trimVd=-1;setInterval(()=>{if(curPage===1&&VIEW==='imp'&&songFull&&!trimDrag){const v=recBlob?dur():0;if(v!==trimVd){trimVd=v;trimInfo();drawTrim()}}},700);
+setInterval(()=>{if(curPage===1&&VIEW==='rec'&&MODE!=='clip'&&recBlob&&ready()&&fwdFor!==recBlob&&!exporting){fwdFor=recBlob;showPage(2)}updBack()},500);
 }
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
